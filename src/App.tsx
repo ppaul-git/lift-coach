@@ -5,6 +5,8 @@ import { ProgramScreen } from './screens/ProgramView';
 import { SettingsScreen } from './screens/Settings';
 import { TodayScreen } from './screens/Today';
 import { ProgressScreen } from './screens/Progress';
+import { SessionScreen, SessionSummary } from './screens/Session';
+import type { Session } from './data/types';
 import { cx } from './ui/kit';
 
 type Tab = 'today' | 'program' | 'progress' | 'settings';
@@ -17,13 +19,24 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 ];
 
 export default function App() {
-  const { ready, meta } = useStore();
+  const { ready, meta, active } = useStore();
   const [tab, setTab] = useState<Tab>('today');
+  const [summary, setSummary] = useState<Session | null>(null);
 
   if (!ready) return <div className="min-h-screen" />;
 
   if (!meta.profile || !meta.program) {
     return <main className="mx-auto max-w-md px-4 pt-[max(1rem,env(safe-area-inset-top))]"><Onboarding /></main>;
+  }
+
+  if (active) return <SessionScreen onFinished={setSummary} />;
+
+  if (summary) {
+    return (
+      <main className="mx-auto max-w-md px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+        <SessionSummary session={summary} onDone={() => { setSummary(null); setTab('today'); }} />
+      </main>
+    );
   }
 
   return (

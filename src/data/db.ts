@@ -1,6 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { WeightEntry } from '../core/stats';
-import { EMPTY_META, type AllData, type BackupFile, type Measurement, type Meta, type NutritionCheck, type Photo, type Session } from './types';
+import { EMPTY_META, type ActiveSession, type AllData, type BackupFile, type Measurement, type Meta, type NutritionCheck, type Photo, type Session } from './types';
 
 interface LiftDB extends DBSchema {
   meta: { key: string; value: Meta };
@@ -9,6 +9,7 @@ interface LiftDB extends DBSchema {
   measurements: { key: string; value: Measurement };
   nutrition: { key: string; value: NutritionCheck };
   photos: { key: string; value: Photo };
+  active: { key: string; value: ActiveSession };
 }
 
 type ListStore = 'sessions' | 'weights' | 'measurements' | 'nutrition';
@@ -16,17 +17,30 @@ type ListStore = 'sessions' | 'weights' | 'measurements' | 'nutrition';
 let dbPromise: Promise<IDBPDatabase<LiftDB>> | null = null;
 
 function db() {
-  dbPromise ??= openDB<LiftDB>('lift-coach', 1, {
-    upgrade(d) {
-      d.createObjectStore('meta');
-      d.createObjectStore('sessions', { keyPath: 'id' });
-      d.createObjectStore('weights', { keyPath: 'date' });
-      d.createObjectStore('measurements', { keyPath: 'date' });
-      d.createObjectStore('nutrition', { keyPath: 'date' });
-      d.createObjectStore('photos', { keyPath: 'id' });
+  dbPromise ??= openDB<LiftDB>('lift-coach', 2, {
+    upgrade(d, oldVersion) {
+      if (oldVersion < 1) {
+        d.createObjectStore('meta');
+        d.createObjectStore('sessions', { keyPath: 'id' });
+        d.createObjectStore('weights', { keyPath: 'date' });
+        d.createObjectStore('measurements', { keyPath: 'date' });
+        d.createObjectStore('nutrition', { keyPath: 'date' });
+        d.createObjectStore('photos', { keyPath: 'id' });
+      }
+      if (oldVersion < 2) d.createObjectStore('active');
     },
   });
   return dbPromise;
+}
+
+export async function getActive(): Promise<ActiveSession | null> {
+  return (await (await db()).get('active', 'active')) ?? null;
+}
+
+export async function setActive(a: ActiveSession | null) {
+  const d = await db();
+  if (a) await d.put('active', a, 'active');
+  else await d.delete('active', 'active');
 }
 
 export async function loadAll(): Promise<AllData> {
@@ -70,8 +84,9 @@ export async function putPhoto(photo: Photo) {
 /** Replace everything (used by import and demo seeding). */
 export async function replaceAll(data: AllData, photos: Photo[] = []) {
   const d = await db();
-  const tx = d.transaction(['meta', 'sessions', 'weights', 'measurements', 'nutrition', 'photos'], 'readwrite');
+  const tx = d.transaction(['meta', 'sessions', 'weights', 'measurements', 'nutrition', 'photos', 'active'], 'readwrite');
   await Promise.all([
+    tx.objectStore('active').clear(),
     tx.objectStore('meta').clear(),
     tx.objectStore('sessions').clear(),
     tx.objectStore('weights').clear(),

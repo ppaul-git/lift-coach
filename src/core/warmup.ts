@@ -18,8 +18,8 @@ export function warmupSets(ex: Exercise, workWeightKg: number | null, p: Profile
   if (!ex.loaded || workWeightKg == null) {
     const easier = ladderStep(ex.id, -1, p) ?? ex;
     return [
-      { label: 'Easy set', weightKg: null, reps: 10, exerciseId: easier.id },
-      { label: 'Primer', weightKg: null, reps: 5, exerciseId: ex.id },
+      { label: `${easier.name} (easy)`, weightKg: null, reps: 10, exerciseId: easier.id },
+      { label: `${ex.name} (easy pace)`, weightKg: null, reps: 5, exerciseId: ex.id },
     ];
   }
 

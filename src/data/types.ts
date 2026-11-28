@@ -22,6 +22,21 @@ export interface Session {
   entries: SessionEntry[];
 }
 
+/** A session in progress, saved after every tap so nothing is lost if the phone locks. */
+export interface ActiveSession {
+  id: string;
+  date: string;
+  startedAt: number;
+  dayId: string;
+  dayName: string;
+  current: number;
+  /** `extra` = bonus sets added on the fly (don't change the program). */
+  entries: (SessionEntry & { warmupDone?: boolean; extra?: number })[];
+  /** Epoch ms when the current rest ends; null = not resting. */
+  restEndsAt: number | null;
+  restTotalSec: number;
+}
+
 export interface Measurement {
   date: string;
   armCm?: number;

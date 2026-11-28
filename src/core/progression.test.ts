@@ -111,7 +111,7 @@ describe('double progression — home (bodyweight + 3 kg dumbbells)', () => {
   it('3 kg dumbbells, top of range, no heavier pair → next exercise on the ladder', () => {
     const d = decideNext(state({ exerciseId: 'db_curl', weightKg: 3, repMin: 12, repMax: 20 }), sets(3, 20, 20, 20), HOME);
     expect(d.kind).toBe('level_up');
-    expect(d.state.exerciseId).toBe('db_hammer_curl');
+    expect(d.state.exerciseId).toBe('db_tempo_curl');
     expect(d.reason).toContain('heaviest dumbbells');
   });
 

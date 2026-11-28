@@ -4,11 +4,15 @@ import type { WeightEntry } from '../core/stats';
 import type { Profile } from '../core/types';
 import * as db from './db';
 import { buildDemoData } from './demo';
-import { applySession, buildProgramState } from './logic';
-import { EMPTY_META, type AllData, type Measurement, type Meta, type NutritionCheck, type Session } from './types';
+import { applySession, buildProgramState, newActiveSession } from './logic';
+import { EMPTY_META, type ActiveSession, type AllData, type Measurement, type Meta, type NutritionCheck, type Session } from './types';
 
 interface Store extends AllData {
   ready: boolean;
+  active: ActiveSession | null;
+  startSession: () => Promise<void>;
+  updateActive: (a: ActiveSession) => void;
+  discardActive: () => Promise<void>;
   saveProfile: (p: Profile) => Promise<void>;
   updateMeta: (patch: Partial<Meta>) => Promise<void>;
   finishSession: (s: Session) => Promise<Session>;
@@ -32,9 +36,12 @@ const upsert = <T, K extends keyof T>(list: T[], item: T, key: K) =>
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AllData>(EMPTY);
   const [ready, setReady] = useState(false);
+  const [active, setActiveState] = useState<ActiveSession | null>(null);
 
   const reload = useCallback(async () => {
-    setData(await db.loadAll());
+    const [all, act] = await Promise.all([db.loadAll(), db.getActive()]);
+    setData(all);
+    setActiveState(act);
     setReady(true);
   }, []);
 
@@ -53,12 +60,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ...data,
     ready,
     reload,
+    active,
+    startSession: async () => {
+      const a = newActiveSession(data.meta);
+      await db.setActive(a);
+      setActiveState(a);
+    },
+    updateActive: (a) => {
+      setActiveState(a);
+      db.setActive(a);
+    },
+    discardActive: async () => {
+      await db.setActive(null);
+      setActiveState(null);
+    },
     saveProfile: async (p) => writeMeta(buildProgramState(data.meta, p)),
     updateMeta: async (patch) => writeMeta({ ...data.meta, ...patch }),
     finishSession: async (s) => {
       const { meta, session } = applySession(data.meta, s);
       await db.put('sessions', session);
       await db.saveMeta(meta);
+      await db.setActive(null);
+      setActiveState(null);
       setData((d) => ({ ...d, meta, sessions: [...d.sessions, session] }));
       return session;
     },
@@ -95,7 +118,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       await db.replaceAll(EMPTY);
       await reload();
     },
-  }), [data, ready, reload, writeMeta]);
+  }), [data, ready, reload, writeMeta, active]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

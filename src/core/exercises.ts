@@ -289,6 +289,13 @@ export const EXERCISES: Exercise[] = [
     alternatives: ['db_hammer_curl', 'chinup'],
   }),
   E({
+    id: 'db_tempo_curl', name: 'Slow Curl (4 s down)', pattern: 'biceps', region: 'upper',
+    muscles: ['Biceps'], equipment: ['dumbbells'], loaded: true, compound: false,
+    repRange: [10, 15], restSec: 60,
+    cues: ['Curl up in 1 s, squeeze 1 s at the top', 'Lower over a full 4 seconds', 'Elbows pinned, no swinging', 'Light weight, hard set: that is the point'],
+    alternatives: ['db_curl', 'db_hammer_curl'],
+  }),
+  E({
     id: 'db_hammer_curl', name: 'Hammer Curl', pattern: 'biceps', region: 'upper',
     muscles: ['Biceps', 'Forearms'], equipment: ['dumbbells'], loaded: true, compound: false,
     repRange: [12, 20], restSec: 60, stresses: [],
@@ -473,7 +480,7 @@ export const LADDERS: Record<string, string[]> = {
   v_pull: ['pullup_negative', 'chinup', 'pullup'],
   triceps: ['chair_dip_bent', 'chair_dip', 'diamond_pushup'],
   // Light-dumbbell exercises: when weight runs out, move to the next one.
-  biceps: ['db_curl', 'db_hammer_curl'],
+  biceps: ['db_curl', 'db_tempo_curl'],
 };
 
 export function ladderOf(exerciseId: string): { key: string; index: number } | null {

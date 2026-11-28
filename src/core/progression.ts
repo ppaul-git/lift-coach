@@ -148,7 +148,7 @@ export function decideNext(state: SlotState, logged: SetLog[], p: Profile): Deci
   const sets = logged.filter((s) => s.reps > 0);
 
   if (sets.length === 0) {
-    return { state, kind: 'skipped', reason: `Not logged last time → same target as before.` };
+    return { state, kind: 'skipped', reason: `Not logged → same target next time.` };
   }
 
   // The weight you actually used counts, even if you changed it mid-session.
