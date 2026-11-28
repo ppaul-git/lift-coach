@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { EXERCISES, isAvailable } from '../core/exercises';
+import { goalOptions, monthlyMuscleRate, type GoalOption } from '../core/goal';
 import type { Injury, Profile } from '../core/types';
+import { todayIso } from '../data/logic';
 import { Button, Chips, Label, NumberField, Segmented, Sheet, Toggle } from '../ui/kit';
 
 type Props = { value: Profile; onChange: (p: Profile) => void };
@@ -8,7 +10,7 @@ type Props = { value: Profile; onChange: (p: Profile) => void };
 export const DEFAULT_PROFILE: Profile = {
   age: 25, sex: 'male', heightCm: 178, weightKg: 65,
   experience: 'beginner', goal: 'muscle_gain', daysPerWeek: 3, sessionMinutes: 60,
-  equipment: { mode: 'home_dumbbells', dumbbellsKg: [3], pullupBar: false, table: false },
+  equipment: { mode: 'home_dumbbells', dumbbellsKg: [3], pullupBar: false, table: false, powerTwister: false },
   injuries: [], avoidExerciseIds: [], activity: 'light', upperIncrementKg: 2.5,
 };
 
@@ -44,11 +46,11 @@ export function AboutSection({ value: p, onChange }: Props) {
 export function TrainingSection({ value: p, onChange }: Props) {
   return (
     <div className="space-y-4">
-      <Segmented label="Training experience" value={p.experience} onChange={(experience) => onChange({ ...p, experience })}
+      <Segmented label="Training experience" hint="Count only months of regular training (2+ sessions a week). Trained a bit on and off? Pick the first one: your first sessions calibrate the rest." value={p.experience} onChange={(experience) => onChange({ ...p, experience })}
         options={[
-          { value: 'beginner', label: 'Beginner', sub: '< 6 months' },
-          { value: 'early_intermediate', label: 'Early inter.', sub: '6–18 months' },
-          { value: 'intermediate', label: 'Intermediate', sub: '1.5 y+' },
+          { value: 'beginner', label: 'New / on-off', sub: 'never stuck to a plan long' },
+          { value: 'early_intermediate', label: 'Consistent', sub: '6–18 months' },
+          { value: 'intermediate', label: 'Consistent', sub: '1.5 years +' },
         ]} />
       <Segmented label="Main goal" value={p.goal} onChange={(goal) => onChange({ ...p, goal })}
         options={[
@@ -110,6 +112,7 @@ export function EquipmentSection({ value: p, onChange }: Props) {
           <Toggle label="Sturdy table for rows" hint="You can lie under it and pull yourself up to the edge." value={eq.table} onChange={(table) => setEq({ table })} />
         </div>
       )}
+      <Toggle label="Power Twister" hint="Spring chest bar (e.g. MERACH). Adds a chest squeeze exercise." value={!!eq.powerTwister} onChange={(powerTwister) => setEq({ powerTwister })} />
       {eq.mode === 'gym' && (
         <Segmented label="Smallest upper-body jump" hint="Lower body always goes up 2.5 kg." value={p.upperIncrementKg} onChange={(upperIncrementKg) => onChange({ ...p, upperIncrementKg })}
           options={[1, 2, 2.5].map((n) => ({ value: n, label: `+${n} kg` }))} />
@@ -137,6 +140,36 @@ export function EquipmentSection({ value: p, onChange }: Props) {
         </div>
         <Button className="w-full mt-4" onClick={() => setAvoidOpen(false)}>Done</Button>
       </Sheet>
+    </div>
+  );
+}
+
+export function GoalSection({ value: p, onChange }: Props) {
+  const options = goalOptions(p);
+  const { factors, kgPerMonth } = monthlyMuscleRate(p);
+  const current = p.muscleGoal;
+  const pick = (o: GoalOption) => onChange({ ...p, muscleGoal: { kg: o.muscleKg, months: o.months, startDate: current?.startDate ?? todayIso(), startWeightKg: current?.startWeightKg ?? p.weightKg } });
+  const isSel = (o: GoalOption) => current?.months === o.months && current.kg === o.muscleKg;
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted">
+        With your setup ({factors.map((f) => f.label.toLowerCase()).join(', ')}), about <b className="text-ink">{kgPerMonth.toFixed(2)} kg of muscle a month</b> is realistic. Pick a timeframe:
+      </p>
+      <div className="grid grid-cols-3 gap-2">
+        {options.map((o) => (
+          <button key={o.months} type="button" onClick={() => pick(o)}
+            className={`rounded-2xl border p-3 text-center transition active:scale-[0.97] ${isSel(o) ? 'bg-accent text-accent-ink border-accent' : 'bg-surface-2 border-line'}`}>
+            <div className="text-2xl font-bold">+{o.muscleKg}</div>
+            <div className={`text-xs ${isSel(o) ? 'text-accent-ink/80' : 'text-muted'}`}>kg muscle</div>
+            <div className="mt-1 text-sm font-semibold">{o.months} months</div>
+            <div className={`text-[11px] ${isSel(o) ? 'text-accent-ink/70' : 'text-muted'}`}>≈ +{o.scaleKg} kg on the scale</div>
+          </button>
+        ))}
+      </div>
+      {current && !options.some(isSel) && (
+        <p className="text-xs text-warn">Your current goal (+{current.kg} kg in {current.months} months) was set with different training settings. Pick one of the options above to update it.</p>
+      )}
+      <p className="text-xs text-muted">The scale moves more than the muscle: water, glycogen and a little fat come along. More sessions, longer sessions or heavier equipment unlock bigger goals.</p>
     </div>
   );
 }

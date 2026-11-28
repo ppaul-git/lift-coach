@@ -28,6 +28,62 @@
   --fig-shadow: rgba(0, 0, 0, 0.55);
 }
 
+
+/* ---- Light theme: explicit, or following the phone ---- */
+:root[data-theme='light'] {
+  --color-bg: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #eceff3;
+  --color-line: #dce1e7;
+  --color-ink: #111418;
+  --color-muted: #5d6874;
+  --color-accent: #65a30d;
+  --color-accent-ink: #ffffff;
+  --color-warn: #b45309;
+  --color-bad: #dc2626;
+  --fig-near-hi: #ffffff;
+  --fig-near: #cdd4dc;
+  --fig-far: #9aa4af;
+  --fig-far-lo: #7d8793;
+  --fig-hi-hi: #bef264;
+  --fig-hi: #65a30d;
+  --fig-hi-far: #4d7c0f;
+  --fig-prop: #c3cad2;
+  --fig-floor: #d3d9e0;
+  --fig-shadow: rgba(0, 0, 0, 0.16);
+  --fig-outline: rgba(30, 36, 44, 0.45);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']):not([data-theme='light']) {
+    --color-bg: #f4f5f7;
+    --color-surface: #ffffff;
+    --color-surface-2: #eceff3;
+    --color-line: #dce1e7;
+    --color-ink: #111418;
+    --color-muted: #5d6874;
+    --color-accent: #65a30d;
+    --color-accent-ink: #ffffff;
+    --color-warn: #b45309;
+    --color-bad: #dc2626;
+    --fig-near-hi: #ffffff;
+    --fig-near: #cdd4dc;
+    --fig-far: #9aa4af;
+    --fig-far-lo: #7d8793;
+    --fig-hi-hi: #bef264;
+    --fig-hi: #65a30d;
+    --fig-hi-far: #4d7c0f;
+    --fig-prop: #c3cad2;
+    --fig-floor: #d3d9e0;
+    --fig-shadow: rgba(0, 0, 0, 0.16);
+    --fig-outline: rgba(30, 36, 44, 0.45);
+    color-scheme: light;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 html,
 body,
 #root {

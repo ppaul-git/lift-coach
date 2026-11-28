@@ -22,7 +22,8 @@ export type Pattern =
   | 'shoulders'
   | 'biceps'
   | 'triceps'
-  | 'calves';
+  | 'calves'
+  | 'chest';
 
 /** What an exercise needs. `heavy_dumbbells` = a pair of 12 kg or more. */
 export type Equip =
@@ -37,7 +38,8 @@ export type Equip =
   | 'rack'
   | 'bench'
   | 'cable'
-  | 'machine';
+  | 'machine'
+  | 'twister';
 
 export interface EquipmentSetup {
   mode: EquipmentMode;
@@ -46,6 +48,8 @@ export interface EquipmentSetup {
   pullupBar: boolean;
   /** A sturdy table (or bar at hip height) you can row under. */
   table: boolean;
+  /** Spring chest bar (e.g. MERACH Power Twister), fixed resistance. */
+  powerTwister?: boolean;
 }
 
 export interface Profile {
@@ -63,6 +67,16 @@ export interface Profile {
   activity: ActivityLevel;
   /** Smallest jump for loaded upper-body lifts (gym). Lower body is always +2.5 kg. */
   upperIncrementKg: number;
+  /** Chosen realistic muscle-gain goal. */
+  muscleGoal?: MuscleGoal;
+}
+
+export interface MuscleGoal {
+  /** Lean mass to gain, kg. */
+  kg: number;
+  months: number;
+  startDate: string;
+  startWeightKg: number;
 }
 
 export interface Exercise {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from './data/store';
 import { Onboarding } from './screens/Onboarding';
 import { ProgramScreen } from './screens/ProgramView';
@@ -23,6 +23,15 @@ export default function App() {
   const { ready, meta, active } = useStore();
   const [tab, setTab] = useState<Tab>('today');
   const [summary, setSummary] = useState<Session | null>(null);
+
+  // Light / dark / follow the phone.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (meta.theme === 'system') delete root.dataset.theme;
+    else root.dataset.theme = meta.theme;
+    const bg = getComputedStyle(root).getPropertyValue('--color-bg').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg || '#0b0d10');
+  }, [meta.theme]);
 
   if (location.hash === '#figures') return <FigureGallery />;
   if (!ready) return <div className="min-h-screen" />;

@@ -12,9 +12,9 @@ import { EMPTY_META, type AllData, type CheckAnswer, type Measurement, type Nutr
 
 export const DEMO_PROFILE: Profile = {
   age: 27, sex: 'male', heightCm: 181, weightKg: 66,
-  experience: 'early_intermediate', goal: 'muscle_gain',
+  experience: 'beginner', goal: 'muscle_gain',
   daysPerWeek: 3, sessionMinutes: 60,
-  equipment: { mode: 'home_dumbbells', dumbbellsKg: [3], pullupBar: false, table: false },
+  equipment: { mode: 'home_dumbbells', dumbbellsKg: [3], pullupBar: false, table: false, powerTwister: true },
   injuries: [], avoidExerciseIds: [], activity: 'light', upperIncrementKg: 2.5,
 };
 
@@ -105,6 +105,7 @@ export function buildDemoData(today = todayIso(), seed = 42): AllData {
     weights.push({ date, kg: Math.round((trend + noise(0.45)) * 10) / 10 });
   }
   meta = { ...meta, calorieAdjust: 200, lastCheckIn: addDays(start, plateauEnd) };
+  if (meta.profile) meta = { ...meta, profile: { ...meta.profile, muscleGoal: { kg: 1.5, months: 6, startDate: start, startWeightKg: 66 } } };
 
   // ---- Measurements every 2 weeks ----
   const measurements: Measurement[] = [];

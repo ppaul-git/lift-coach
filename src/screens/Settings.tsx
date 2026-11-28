@@ -3,8 +3,8 @@ import type { Profile } from '../core/types';
 import { exportBackup, importBackup } from '../data/db';
 import { todayIso } from '../data/logic';
 import { useStore } from '../data/store';
-import { Button, Card, SectionTitle } from '../ui/kit';
-import { AboutSection, EquipmentSection, profileErrors, TrainingSection } from './ProfileForm';
+import { Button, Card, SectionTitle, Segmented } from '../ui/kit';
+import { AboutSection, EquipmentSection, GoalSection, profileErrors, TrainingSection } from './ProfileForm';
 import { TargetsCard } from './TargetsCard';
 
 export function SettingsScreen() {
@@ -12,9 +12,11 @@ export function SettingsScreen() {
   const { meta } = store;
   const [draft, setDraft] = useState<Profile>(meta.profile!);
   const [msg, setMsg] = useState<string | null>(null);
+  const [basicsOpen, setBasicsOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const dirty = JSON.stringify(draft) !== JSON.stringify(meta.profile);
   const errors = profileErrors(draft);
+  const p = meta.profile!;
 
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 3500); };
 
@@ -49,11 +51,12 @@ export function SettingsScreen() {
         </Card>
       )}
 
-      <SectionTitle>Your targets</SectionTitle>
+      <SectionTitle>Your goal</SectionTitle>
+      <Card><GoalSection value={draft} onChange={setDraft} /></Card>
+
+      <SectionTitle>Daily targets</SectionTitle>
       <TargetsCard profile={draft} calorieAdjust={meta.calorieAdjust} />
 
-      <SectionTitle>About you</SectionTitle>
-      <Card><AboutSection value={draft} onChange={setDraft} /></Card>
       <SectionTitle>Training</SectionTitle>
       <Card><TrainingSection value={draft} onChange={setDraft} /></Card>
       <SectionTitle>Equipment & injuries</SectionTitle>
@@ -61,12 +64,18 @@ export function SettingsScreen() {
 
       {dirty && (
         <div className="sticky bottom-24 z-10 mt-4">
-          <Button size="lg" className="w-full shadow-lg shadow-black/50" disabled={errors.length > 0}
+          <Button size="lg" className="w-full shadow-lg shadow-black/30" disabled={errors.length > 0}
             onClick={async () => { await store.saveProfile(draft); flash('Saved. Program updated, progress kept where possible.'); }}>
             {errors[0] ?? 'Save & update program'}
           </Button>
         </div>
       )}
+
+      <SectionTitle>Appearance</SectionTitle>
+      <Card>
+        <Segmented value={meta.theme} onChange={(theme) => store.updateMeta({ theme })}
+          options={[{ value: 'system', label: 'Auto', sub: 'like the phone' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
+      </Card>
 
       <SectionTitle>Backup</SectionTitle>
       <Card className="space-y-3">
@@ -79,6 +88,13 @@ export function SettingsScreen() {
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) doImport(f); }} />
       </Card>
 
+      {/* Set once, rarely touched: kept small and folded away. */}
+      <button className="mt-6 flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left text-sm text-muted hover:bg-surface" onClick={() => setBasicsOpen(!basicsOpen)}>
+        <span>Body basics · {p.sex === 'male' ? 'Male' : 'Female'}, {p.age} y, {p.heightCm} cm</span>
+        <span>{basicsOpen ? '▴' : '▾'}</span>
+      </button>
+      {basicsOpen && <Card className="mt-2"><AboutSection value={draft} onChange={setDraft} /></Card>}
+
       <SectionTitle>Data</SectionTitle>
       <Card className="space-y-3">
         <Button variant="secondary" className="w-full" onClick={async () => {
@@ -90,7 +106,7 @@ export function SettingsScreen() {
       </Card>
 
       {msg && <div className="fixed inset-x-0 top-4 z-50 mx-auto w-fit max-w-[90%] rounded-2xl bg-surface-2 border border-line px-4 py-3 text-sm shadow-xl">{msg}</div>}
-      <p className="mt-8 text-center text-xs text-muted">Lift Coach 0.1 · offline · no account</p>
+      <p className="mt-8 text-center text-xs text-muted">Lift Coach 0.2 · offline · no account</p>
     </div>
   );
 }

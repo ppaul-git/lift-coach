@@ -273,6 +273,15 @@ export const EXERCISES: Exercise[] = [
     alternatives: ['chinup', 'lat_pulldown'],
   }),
 
+  // ---------------- Power Twister (fixed spring resistance) ----------------
+  E({
+    id: 'twister_chest_squeeze', name: 'Power Twister Chest Squeeze', pattern: 'chest', region: 'upper',
+    muscles: ['Chest', 'Front delts', 'Triceps'], equipment: ['twister'], loaded: false, compound: false,
+    repRange: [6, 12], restSec: 75, stresses: ['shoulders'],
+    cues: ['Hold both handles in front of your chest, elbows slightly bent and high', 'Squeeze the ends together by pressing your arms in, like a hug', 'Hold the squeeze 1 s: feel the chest, not just the arms', 'Let it open slowly over 3 s; never let it snap back'],
+    alternatives: ['pushup', 'deficit_pushup'],
+  }),
+
   // ---------------- Light dumbbell accessories ----------------
   E({
     id: 'db_lateral_raise', name: 'Lateral Raise', pattern: 'shoulders', region: 'upper',
@@ -498,6 +507,7 @@ export function ladderOf(exerciseId: string): { key: string; index: number } | n
 export function ownedEquipment(p: Profile): Set<Equip> {
   const eq = p.equipment;
   const owned = new Set<Equip>(['bodyweight', 'chair', 'door']);
+  if (eq.powerTwister) owned.add('twister');
   if (eq.mode === 'gym') {
     (['table', 'pullup_bar', 'dumbbells', 'heavy_dumbbells', 'barbell', 'rack', 'bench', 'cable', 'machine'] as Equip[])
       .forEach((x) => owned.add(x));

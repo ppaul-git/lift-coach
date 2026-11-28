@@ -1,3 +1,4 @@
+import { goalGainBand } from './goal';
 import type { ActivityLevel, Experience, Goal, Profile } from './types';
 
 // Mifflin-St Jeor resting energy (BMR), kcal/day.
@@ -70,7 +71,7 @@ export function nutritionTargets(p: Profile): NutritionTargets {
   const calories = round(maintenance + surplus, 50);
   const proteinG = round(p.weightKg * PROTEIN_G_PER_KG[p.goal], 5);
   const proteinRangeG: [number, number] = [round(p.weightKg * 1.6, 5), round(p.weightKg * 2.0, 5)];
-  const gainKgPerMonth = GAIN_RATE[p.goal];
+  const gainKgPerMonth = p.muscleGoal && p.goal !== 'recomp' ? goalGainBand(p.muscleGoal) : GAIN_RATE[p.goal];
 
   const sexTerm = p.sex === 'male' ? '+ 5' : '− 161';
   const explanation = [
@@ -83,7 +84,9 @@ export function nutritionTargets(p: Profile): NutritionTargets {
     `Protein: ${PROTEIN_G_PER_KG[p.goal]} g per kg × ${p.weightKg} kg ≈ ${proteinG} g/day (anything from ${proteinRangeG[0]} to ${proteinRangeG[1]} g works).`,
     p.goal === 'recomp'
       ? `Target weight change: roughly flat (within ±0.25 kg/month).`
-      : `Target weight gain: ${gainKgPerMonth[0]}–${gainKgPerMonth[1]} kg per month. The weekly check-in adjusts calories if you drift outside that.`,
+      : p.muscleGoal
+        ? `Your goal (+${p.muscleGoal.kg} kg muscle in ${p.muscleGoal.months} months) means gaining about ${gainKgPerMonth[0]}–${gainKgPerMonth[1]} kg of body weight per month. The weekly check-in adjusts calories if you drift outside that.`
+        : `Target weight gain: ${gainKgPerMonth[0]}–${gainKgPerMonth[1]} kg per month. The weekly check-in adjusts calories if you drift outside that.`,
   ];
 
   return { bmr: Math.round(b), factor, maintenance, surplus, calories, proteinG, proteinRangeG, gainKgPerMonth, explanation };

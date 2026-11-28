@@ -5,6 +5,8 @@ import { unlockAudio } from '../session/feedback';
 import { Button, SectionTitle } from '../ui/kit';
 import { ProgramDays, SlotSheet } from './ProgramView';
 import { TargetsCard } from './TargetsCard';
+import { FoodGuide } from './FoodGuide';
+import { GoalCard } from './GoalCard';
 
 export function TodayScreen() {
   const { meta, sessions, startSession } = useStore();
@@ -22,8 +24,10 @@ export function TodayScreen() {
       <div className="mt-4">
         <ProgramDays program={{ ...program, days: [day] }} slotStates={meta.slotStates} onTapSlot={setSlot} />
       </div>
+      {meta.profile!.muscleGoal && (<><SectionTitle>Your goal</SectionTitle><GoalCard goal={meta.profile!.muscleGoal} /></>)}
       <SectionTitle>Nutrition today</SectionTitle>
       <TargetsCard profile={meta.profile!} calorieAdjust={meta.calorieAdjust} />
+      <div className="mt-3"><FoodGuide /></div>
       <SlotSheet slotId={slot} onClose={() => setSlot(null)} />
     </div>
   );

@@ -17,10 +17,10 @@ interface DayTemplate {
   accessories: Pattern[];
 }
 
-const FULL_A: DayTemplate = { key: 'A', name: 'Full Body A', main: ['squat', 'h_push', 'h_pull'], accessories: ['shoulders', 'triceps', 'calves'] };
+const FULL_A: DayTemplate = { key: 'A', name: 'Full Body A', main: ['squat', 'h_push', 'h_pull'], accessories: ['chest', 'shoulders', 'triceps', 'calves'] };
 const FULL_B: DayTemplate = { key: 'B', name: 'Full Body B', main: ['hinge', 'v_push', 'v_pull'], accessories: ['single_leg', 'biceps', 'hamstring'] };
 const FULL_C: DayTemplate = { key: 'C', name: 'Full Body C', main: ['squat', 'h_push', 'h_pull'], accessories: ['biceps', 'shoulders'] };
-const UPPER_A: DayTemplate = { key: 'UA', name: 'Upper A', main: ['h_push', 'h_pull', 'v_push', 'v_pull'], accessories: ['biceps', 'triceps', 'shoulders'] };
+const UPPER_A: DayTemplate = { key: 'UA', name: 'Upper A', main: ['h_push', 'h_pull', 'v_push', 'v_pull'], accessories: ['chest', 'biceps', 'triceps', 'shoulders'] };
 const LOWER_A: DayTemplate = { key: 'LA', name: 'Lower A', main: ['squat', 'hinge'], accessories: ['single_leg', 'hamstring', 'calves'] };
 const UPPER_B: DayTemplate = { key: 'UB', name: 'Upper B', main: ['v_push', 'v_pull', 'h_push', 'h_pull'], accessories: ['shoulders', 'triceps', 'biceps'] };
 const LOWER_B: DayTemplate = { key: 'LB', name: 'Lower B', main: ['hinge', 'squat'], accessories: ['hamstring', 'calves', 'single_leg'] };
@@ -43,6 +43,7 @@ const GYM_PREFERENCE: Partial<Record<Pattern, string[]>> = {
   shoulders: ['db_lateral_raise'],
   biceps: ['db_curl', 'db_hammer_curl'],
   triceps: ['cable_pushdown', 'db_overhead_extension'],
+  chest: ['twister_chest_squeeze'],
 };
 
 /** Home: which ladder step to start on, by experience [beginner, early-int, intermediate]. */
@@ -61,6 +62,7 @@ const HOME_START: Partial<Record<Pattern, [number, number, number]>> = {
 const HOME_LOADED: Partial<Record<Pattern, string[]>> = {
   shoulders: ['db_lateral_raise'],
   biceps: ['db_curl', 'db_hammer_curl'],
+  chest: ['twister_chest_squeeze'],
   hamstring: ['slider_leg_curl', 'db_single_leg_rdl'],
 };
 
@@ -224,6 +226,7 @@ export function generateProgram(p: Profile): Program {
     notes.push('At home, most exercises progress by reps, then by moving to a harder variation (e.g. incline push-up → push-up → decline push-up). Same idea as adding weight.');
     if (!p.equipment.pullupBar) notes.push('No pull-up bar: pulling days use rows instead. A doorway pull-up bar (~€25) is the single best upgrade for your back and arms.');
     const maxDb = Math.max(0, ...p.equipment.dumbbellsKg);
+    if (p.equipment.powerTwister) notes.push('Your Power Twister trains the chest squeeze (arms coming together) that push-ups barely hit. It has one fixed resistance, so you progress by reps, then by slowing it down.');
     if (p.equipment.mode === 'home_dumbbells' && maxDb < 12) notes.push(`Your ${maxDb} kg dumbbells are used for high-rep shoulder and arm work, where light weight taken close to failure still builds muscle.`);
   }
   return { split, splitLabel: label, days, rationale: notes.join(' ') };

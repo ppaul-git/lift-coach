@@ -73,6 +73,7 @@ export interface Meta {
   /** Rest timer override per exercise id, seconds. */
   restOverrides: Record<string, number>;
   isDemo: boolean;
+  theme: 'system' | 'light' | 'dark';
 }
 
 export const EMPTY_META: Meta = {
@@ -85,6 +86,7 @@ export const EMPTY_META: Meta = {
   lastCheckIn: null,
   restOverrides: {},
   isDemo: false,
+  theme: 'system',
 };
 
 export interface AllData {
