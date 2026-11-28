@@ -7,6 +7,7 @@ import { TodayScreen } from './screens/Today';
 import { ProgressScreen } from './screens/Progress';
 import { SessionScreen, SessionSummary } from './screens/Session';
 import type { Session } from './data/types';
+import { FigureGallery } from './figure/Gallery';
 import { cx } from './ui/kit';
 
 type Tab = 'today' | 'program' | 'progress' | 'settings';
@@ -23,6 +24,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('today');
   const [summary, setSummary] = useState<Session | null>(null);
 
+  if (location.hash === '#figures') return <FigureGallery />;
   if (!ready) return <div className="min-h-screen" />;
 
   if (!meta.profile || !meta.program) {

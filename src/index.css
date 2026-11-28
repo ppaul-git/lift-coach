@@ -14,6 +14,20 @@
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+:root {
+  --fig-near-hi: #eef2f6;
+  --fig-near: #b9c3cf;
+  --fig-far: #7a8592;
+  --fig-far-lo: #5b6571;
+  --fig-hi-hi: #c5f56f;
+  --fig-hi: #84cc16;
+  --fig-hi-far: #5f8a1f;
+  --fig-outline: rgba(8, 10, 14, 0.55);
+  --fig-prop: #3a414c;
+  --fig-floor: #2a2f38;
+  --fig-shadow: rgba(0, 0, 0, 0.55);
+}
+
 html,
 body,
 #root {
